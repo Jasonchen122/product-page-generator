@@ -261,14 +261,14 @@ const brandT=t=>esc(t.split("{樂園}").join(V("brand")));
 const H=t=>`<p style="text-align:center"><span style="font-size:20px">${R(brandT(t))}</span></p>`;
 const TB=(pad,sp,rows)=>`<table border="0" cellpadding="${pad}" cellspacing="${sp}" style="width:100%">\n\t<tbody>\n${rows}\t</tbody>\n</table>`;
 function iconRow(bg,icon,title,big,note){
- return `\t\t<tr>\n\t\t\t<td style="background-color:${bg}; text-align:center; vertical-align:middle; width:56px"><span style="font-size:28px">${icon}</span></td>\n\t\t\t<td style="background-color:${bg}; vertical-align:middle"><span style="font-size:${+sz()+2}px"><strong>${title}</strong>${big?"　"+R(big):""}</span>${note?`<br />\n\t\t\t<span style="font-size:${sz()}px">${note}</span>`:""}</td>\n\t\t</tr>\n`;}
+ return `\t\t<tr>\n\t\t\t<td style="background-color:${bg}; text-align:center; vertical-align:middle; width:56px"><span style="font-size:28px">${icon}</span></td>\n\t\t\t<td style="background-color:${bg}; text-align:left; vertical-align:middle"><span style="font-size:${+sz()+2}px"><strong>${title}</strong>${big?"　"+R(big):""}</span>${note?`<br />\n\t\t\t<span style="font-size:${sz()}px">${note}</span>`:""}</td>\n\t\t</tr>\n`;}
 /* 色塊框：左邊每一行 = 右邊一行；左邊的空白行 = 右邊的空白行 */
 function box(bg,title,body){
  const raw=body.split(/\n/).map(x=>x.trim());
  while(raw.length&&!raw[0])raw.shift();while(raw.length&&!raw[raw.length-1])raw.pop();
  /* 每一條各自一個段落 <p>，手機上條與條之間有間距、行距也比較寬，比較好讀 */
- let n=0;const items=raw.map(l=>{if(!l)return"";n++;const num=String(n).padStart(2,"0")+".";let t=fmt(l);const m=t.match(/^([^：<]{1,10})：/);if(m)t=`<strong>${m[1]}：</strong>`+t.slice(m[0].length);return`<p style="line-height:1.8"><span style="font-size:${sz()}px"><strong>${num}</strong> ${t}</span></p>`}).filter(Boolean).join("\n\t\t\t");
- return TB(16,0,`\t\t<tr>\n\t\t\t<td style="background-color:${bg}; vertical-align:top">\n\t\t\t<p><span style="font-size:18px">${R(brandT(title))}</span></p>\n\t\t\t${items}\n\t\t\t</td>\n\t\t</tr>\n`);}
+ let n=0;const items=raw.map(l=>{if(!l)return"";n++;const num=String(n).padStart(2,"0")+".";let t=fmt(l);const m=t.match(/^([^：<]{1,10})：/);if(m)t=`<strong>${m[1]}：</strong>`+t.slice(m[0].length);return`<p style="text-align:left; line-height:1.6; margin:0 0 10px 0"><span style="font-size:${sz()}px"><strong>${num}</strong> ${t}</span></p>`}).filter(Boolean).join("\n\t\t\t");
+ return TB(16,0,`\t\t<tr>\n\t\t\t<td style="background-color:${bg}; text-align:left; vertical-align:top">\n\t\t\t<p style="text-align:left; line-height:1.6; margin:0 0 10px 0"><span style="font-size:18px">${R(brandT(title))}</span></p>\n\t\t\t${items}\n\t\t\t</td>\n\t\t</tr>\n`);}
 const GAP="\n\n<p>&nbsp;</p>\n\n";
 function genA(){const out=[];const br=V("brand");const PAL=[V("cPlan1"),V("cPlan2"),V("cPlan3")];
  const plan=lines(V("plan"));
@@ -276,7 +276,7 @@ function genA(){const out=[];const br=V("brand");const PAL=[V("cPlan1"),V("cPlan
  if($("pointsOn").checked&&lines(V("points")).length)out.push(box(V("cPoints"),V("tPoints"),V("points").split("{樂園}").join(br)));
  const st=lines(V("steps"));
  if(st.length){const nums=["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣"];let s=H(V("tSteps"))+"\n\n"+TB(12,6,st.map((l,i)=>{const c=cols(l);return iconRow(V("cSteps"),nums[i]||String(i+1),fmt(c[0]||""),"",fmt(c[1]||""))}).join(""));
-  if(V("stepNote").trim())s+=`\n\n<p style="text-align:left"><span style="font-size:${sz()}px">${R(esc(V("stepNote").trim()))}</span></p>`;out.push(s)}
+  if(V("stepNote").trim())s+=`\n\n<p style="text-align:left; line-height:1.6"><span style="font-size:${sz()}px">${R(esc(V("stepNote").trim()))}</span></p>`;out.push(s)}
  if(lines(V("rules")).length)out.push(box(V("cRules"),V("tRules"),V("rules")));
  if(lines(V("notice")).length)out.push(box(V("cNotice"),V("tNotice"),V("notice")));
  return out.join(GAP);}
@@ -288,7 +288,7 @@ function genB(){const rows=[["🏠","樂園名稱","sName"],["🕐","營業時�
  const body=rows.map((r,i)=>{let note=fmt(V(r[2]));if(r[2]==="sHours"&&V("sNote").trim())note+=`<br />\n\t\t\t${R(esc(V("sNote").trim()))}`;
   return iconRow(i%2?"#ffffff":"#fff8e6",r[0],r[1],"",note)}).join("");
  let h=rows.length?H(V("tStore"))+"\n\n"+TB(12,4,body):"";const ac=appCard();if(ac)h+=(h?GAP:"")+ac;const src=mapSrc();
- if(src)h+=`\n\n<p><span style="font-size:${+sz()+2}px"><strong>${brandT(V("tMap"))}</strong></span></p>\n\n<p><embed src="${esc(src)}" type="text/html" width="100%" height="300" /></p>`;
+ if(src)h+=`\n\n<p style="text-align:left"><span style="font-size:${+sz()+2}px"><strong>${brandT(V("tMap"))}</strong></span></p>\n\n<p><embed src="${esc(src)}" type="text/html" width="100%" height="300" /></p>`;
  return h;}
 const appCode=()=>V("sCode").trim().replace(/[^A-Za-z0-9_-]/g,"");
 const appLink=()=>appCode()?"https://austin-toms.pages.dev/?store="+appCode():"";
@@ -301,8 +301,8 @@ function genC(){if(!appLink())return"";const s=sz();
  return TB(12,0,`\t\t<tr>\n\t\t\t<td style="background-color:${V("cPlan1")}; text-align:center">${body}</td>\n\t\t</tr>\n`)+"\n\n<p>&nbsp;</p>";}
 function appCard(){if(!appLink())return"";const bg=V("cPlan3");
  const rows=[["🕐","營業時間、導航、打電話","一鍵找到"],["💗","會員紅利、彩票查詢",""],["💬","LINE@ 官方帳號","最新優惠、線上客服"],isB()?["🎫","我的票夾","購買時登入會員，票券直接存進來，不用再翻 Email"]:["🎫","我的票夾（即將開放）","之後可在這裡查看已購買的票券"]];
- return `<p><span style="font-size:18px"><strong>📲 本店專屬網頁（建議加到手機主畫面）</strong></span></p>\n\n`+TB(10,4,rows.map(r=>iconRow(bg,r[0],r[1],"",r[2])).join(""))+
- `\n\n<p style="text-align:center"><span style="font-size:16px">${L("👉 點我開啟本店專屬網頁")}</span></p>\n\n<p><span style="font-size:${sz()}px"><strong>加到手機主畫面，下次一點就開：</strong><br />\niPhone：用 Safari 開啟 → 點下方「分享」→「加入主畫面」<br />\nAndroid：用 Chrome 開啟 → 點右上「⋮」→「加到主畫面」或「安裝應用程式」</span></p>`;}
+ return `<p style="text-align:left"><span style="font-size:18px"><strong>📲 本店專屬網頁（建議加到手機主畫面）</strong></span></p>\n\n`+TB(10,4,rows.map(r=>iconRow(bg,r[0],r[1],"",r[2])).join(""))+
+ `\n\n<p style="text-align:center"><span style="font-size:16px">${L("👉 點我開啟本店專屬網頁")}</span></p>\n\n<p style="text-align:left; line-height:1.6"><span style="font-size:${sz()}px"><strong>加到手機主畫面，下次一點就開：</strong><br />\niPhone：用 Safari 開啟 → 點下方「分享」→「加入主畫面」<br />\nAndroid：用 Chrome 開啟 → 點右上「⋮」→「加到主畫面」或「安裝應用程式」</span></p>`;}
 /* 後台資料庫存不了 4 位元組的表情符號（存檔時會把後面全部截掉），所以輸出時一律轉成 &#x...; 代碼 */
 const safe=s=>s.replace(/[\u{10000}-\u{10FFFF}]/gu,c=>"&#x"+c.codePointAt(0).toString(16).toUpperCase()+";");
 function render(){$("appUrl").textContent=appLink()?"網址："+appLink():"";const code=safe(tab===1?genA():tab===2?genB():genC());
