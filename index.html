@@ -58,6 +58,8 @@ details.card[open]>summary{margin-bottom:6px}
 .colors label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:14px}
 .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 .picker h4{grid-column:1/-1;margin:6px 0 0;font-size:13px;color:var(--mute);font-weight:700}
+.tbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+.tbar button{min-height:36px;padding:0 12px;font-size:14px}
 .picker button{min-height:44px;padding:0;font-size:24px;background:var(--card)}
 input[type=color]{width:44px;height:34px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--field);flex:none}
 </style>
@@ -71,7 +73,7 @@ input[type=color]{width:44px;height:34px;padding:2px;border:1px solid var(--line
 <section>
 <div class="card">
 <h2>寫法小規則</h2>
-<p class="hint">一行就是一項。用直線 <code>|</code> 分開欄位。<br>要變成<b style="color:var(--red)">紅色粗體</b>的字，前後加星號：<code>*限乘2位*</code>。網址會自動變成連結。<br>規定、注意事項裡，前面寫「小標題：」會自動變粗體，例如 <code>代幣：本方案可……</code><br><b>框框裡每一條之間會自動空出間距</b>，不用再多按 Enter 空一行（空行會自動略過）。</p>
+<p class="hint">一行就是一項。用直線 <code>|</code> 分開欄位。<br><b>改字的樣子最簡單：</b>先用滑鼠選字，再按框框上面的「<b style="color:var(--red)">紅字</b>」或「<b>粗體</b>」。想加表情符號，游標放好後按「😀 插入表情」挑一個。<br>（手動寫也可以：紅色粗體前後加一個星號 <code>*限乘2位*</code>，黑色粗體前後加兩個星號 <code>**限乘2位**</code>。）<br>網址會自動變成連結。<br>規定、注意事項裡，前面寫「小標題：」會自動變粗體，例如 <code>代幣：本方案可……</code><br><b>框框裡每一條之間會自動空出間距</b>，不用再多按 Enter 空一行（空行會自動略過）。</p>
 </div>
 
 <div class="card">
@@ -247,6 +249,7 @@ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"
 const R=t=>`<span style="color:${V("cRed")}"><strong>${t}</strong></span>`;
 function fmt(s){let h=esc(s.trim());const links=[];
  h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,(m,t,u)=>{links.push(`<a href="${u}" target="_blank"><strong>${t}</strong></a>`);return`\u0000${links.length-1}\u0000`});
+ h=h.replace(/\*\*([^*]+)\*\*/g,(m,t)=>`<strong>${t}</strong>`);
  h=h.replace(/\*([^*]+)\*/g,(m,t)=>R(t));
  h=h.replace(/https?:\/\/[^\s<&，。）)\u0000]+/g,u=>`<a href="${u}" target="_blank">${u}</a>`);
  return h.replace(/\u0000(\d+)\u0000/g,(m,i)=>links[i]);}
@@ -332,6 +335,28 @@ function putIcon(ic){const ta=$("plan"),v=ta.value,pos=ta.selectionStart??v.leng
  const nl=c.join(" | ");ta.value=v.slice(0,a)+nl+v.slice(b);
  const caret=a+nl.length;ta.focus();ta.setSelectionRange(caret,caret);
  $("pickMsg").textContent=`已換成 ${ic}`;render();}
+
+/* ===== 文字工具列：選字後按「紅字」「粗體」，或在游標處插入表情符號 ===== */
+const EMOJI_ALL=[["常用",["👉","✅","⚠️","🚫","❗","⭐","❤️","💗","🎉","✨","🔥","💡"]],["票券、時間、聯絡",["🎫","🎟️","🕑","⏰","📅","📧","📱","📞","📍","💬","🏠","🗺️"]],["人",["🧒","👶","🧑","👨‍👩‍👧","👪","🤒","🙋"]],["樂園、遊戲",["🎡","🎠","🚂","🎮","🎯","🧸","🎁","🪙","💰","🏷️","🎪","🤸"]],["飲食",["🍔","🥤","☕","🧇","🍦","🍿","🍰"]],["其他",["🧦","🚗","🅿️","📸","🎂","🚭","🧼"]]];
+const TB_IDS=["plan","points","steps","rules","notice"];
+const emo=document.createElement("div");emo.className="picker";emo.hidden=true;let emoTa=null;
+EMOJI_ALL.forEach(([g,list])=>{const h=document.createElement("h4");h.textContent=g;emo.append(h);list.forEach(ic=>{const b=document.createElement("button");b.type="button";b.textContent=ic;b.setAttribute("aria-label","插入 "+ic);
+ b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(emoTa)insertAt(emoTa,ic)};emo.append(b)})});
+const selOf=ta=>document.activeElement===ta?[ta.selectionStart,ta.selectionEnd]:[ta._s??ta.value.length,ta._e??ta.value.length];
+function setVal(ta,v,a,b){ta.value=v;ta.focus();ta.setSelectionRange(a,b);ta._s=a;ta._e=b;ta.dispatchEvent(new Event("input"))}
+function insertAt(ta,t){const [a,b]=selOf(ta);setVal(ta,ta.value.slice(0,a)+t+ta.value.slice(b),a+t.length,a+t.length)}
+function wrap(ta,mk,msg){const [a,b]=selOf(ta);const v=ta.value;let sel=v.slice(a,b);
+ if(sel.startsWith(mk)&&sel.endsWith(mk)&&sel.length>=mk.length*2){const inner=sel.slice(mk.length,sel.length-mk.length);setVal(ta,v.slice(0,a)+inner+v.slice(b),a,a+inner.length);return}
+ if(!sel){const t="這裡打字";setVal(ta,v.slice(0,a)+mk+t+mk+v.slice(b),a+mk.length,a+mk.length+t.length);msg.textContent="已加好記號，直接打字取代「這裡打字」";return}
+ if(sel.includes("\n")){msg.textContent="一次只能選同一行的字";return}
+ setVal(ta,v.slice(0,a)+mk+sel+mk+v.slice(b),a,b+mk.length*2);msg.textContent="";}
+TB_IDS.forEach(id=>{const ta=$(id);const save=()=>{ta._s=ta.selectionStart;ta._e=ta.selectionEnd};["blur","select","keyup","mouseup"].forEach(ev=>ta.addEventListener(ev,save));
+ const bar=document.createElement("div");bar.className="tbar";const msg=document.createElement("span");msg.className="ok";
+ const mk=(label,title,fn,style)=>{const b=document.createElement("button");b.type="button";b.innerHTML=label;b.title=title;if(style)b.style.cssText=style;b.onmousedown=e=>e.preventDefault();b.onclick=fn;bar.append(b);return b};
+ mk("紅字","先選字，再按這裡：變成紅色粗體",()=>wrap(ta,"*",msg),"color:var(--red);font-weight:700");
+ mk("<b>粗體</b>","先選字，再按這裡：變成黑色粗體",()=>wrap(ta,"**",msg));
+ const eb=mk("😀 插入表情","游標放在要插入的位置，再挑一個",()=>{const open=!(emoTa===ta&&!emo.hidden);emoTa=ta;ta.after(emo);emo.hidden=!open;eb.setAttribute("aria-expanded",String(open))});
+ bar.append(msg);ta.before(bar);});
 
 /* 讀取上次的內容；舊版資料自動在項目之間補一行空白，讓左右一致 */
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
