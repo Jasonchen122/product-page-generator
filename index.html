@@ -275,7 +275,7 @@ function genA(){const out=[];const br=V("brand");const PAL=[V("cPlan1"),V("cPlan
  if($("pointsOn").checked&&lines(V("points")).length)out.push(box(V("cPoints"),V("tPoints"),V("points").split("{樂園}").join(br)));
  const st=lines(V("steps"));
  if(st.length){const nums=["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣"];let s=H(V("tSteps"))+"\n\n"+TB(12,6,st.map((l,i)=>{const c=cols(l);return iconRow(V("cSteps"),nums[i]||String(i+1),fmt(c[0]||""),"",fmt(c[1]||""))}).join(""));
-  if(V("stepNote").trim())s+=`\n\n<p style="text-align:center"><span style="font-size:${sz()}px">${R(esc(V("stepNote").trim()))}</span></p>`;out.push(s)}
+  if(V("stepNote").trim())s+=`\n\n<p style="text-align:left"><span style="font-size:${sz()}px">${R(esc(V("stepNote").trim()))}</span></p>`;out.push(s)}
  if(lines(V("rules")).length)out.push(box(V("cRules"),V("tRules"),V("rules")));
  if(lines(V("notice")).length)out.push(box(V("cNotice"),V("tNotice"),V("notice")));
  return out.join(GAP);}
