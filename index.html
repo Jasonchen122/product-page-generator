@@ -71,7 +71,7 @@ input[type=color]{width:44px;height:34px;padding:2px;border:1px solid var(--line
 <section>
 <div class="card">
 <h2>寫法小規則</h2>
-<p class="hint">一行就是一項。用直線 <code>|</code> 分開欄位。<br>要變成<b style="color:var(--red)">紅色粗體</b>的字，前後加星號：<code>*限乘2位*</code>。網址會自動變成連結。<br>規定、注意事項裡，前面寫「小標題：」會自動變粗體，例如 <code>代幣：本方案可……</code><br><b>想要項目之間空一行，就在左邊多按一次 Enter 留一行空白。</b>左邊怎麼空，右邊就怎麼空。</p>
+<p class="hint">一行就是一項。用直線 <code>|</code> 分開欄位。<br>要變成<b style="color:var(--red)">紅色粗體</b>的字，前後加星號：<code>*限乘2位*</code>。網址會自動變成連結。<br>規定、注意事項裡，前面寫「小標題：」會自動變粗體，例如 <code>代幣：本方案可……</code><br><b>框框裡每一條之間會自動空出間距</b>，不用再多按 Enter 空一行（空行會自動略過）。</p>
 </div>
 
 <div class="card">
@@ -266,8 +266,9 @@ function iconRow(bg,icon,title,big,note){
 function box(bg,title,body){
  const raw=body.split(/\n/).map(x=>x.trim());
  while(raw.length&&!raw[0])raw.shift();while(raw.length&&!raw[raw.length-1])raw.pop();
- let n=0;const items=raw.map(l=>{if(!l)return"";n++;const num=String(n).padStart(2,"0")+".";let t=fmt(l);const m=t.match(/^([^：<]{1,10})：/);if(m)t=`<strong>${m[1]}：</strong>`+t.slice(m[0].length);return`<strong>${num}</strong> ${t}`}).join("<br />\n\t\t\t");
- return TB(16,0,`\t\t<tr>\n\t\t\t<td style="background-color:${bg}; vertical-align:top"><span style="font-size:18px">${R(brandT(title))}</span><br />\n\t\t\t<br />\n\t\t\t<span style="font-size:${sz()}px">${items}</span></td>\n\t\t</tr>\n`);}
+ /* 每一條各自一個段落 <p>，手機上條與條之間有間距、行距也比較寬，比較好讀 */
+ let n=0;const items=raw.map(l=>{if(!l)return"";n++;const num=String(n).padStart(2,"0")+".";let t=fmt(l);const m=t.match(/^([^：<]{1,10})：/);if(m)t=`<strong>${m[1]}：</strong>`+t.slice(m[0].length);return`<p style="line-height:1.8"><span style="font-size:${sz()}px"><strong>${num}</strong> ${t}</span></p>`}).filter(Boolean).join("\n\t\t\t");
+ return TB(16,0,`\t\t<tr>\n\t\t\t<td style="background-color:${bg}; vertical-align:top">\n\t\t\t<p><span style="font-size:18px">${R(brandT(title))}</span></p>\n\t\t\t${items}\n\t\t\t</td>\n\t\t</tr>\n`);}
 const GAP="\n\n<p>&nbsp;</p>\n\n";
 function genA(){const out=[];const br=V("brand");const PAL=[V("cPlan1"),V("cPlan2"),V("cPlan3")];
  const plan=lines(V("plan"));
